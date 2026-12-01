@@ -1,6 +1,8 @@
 import { pool } from "../../config/db";
 import bcrypt from "bcryptjs";
 import AppError from "../../utils/appError";
+import jwt, { type JwtPayload, type SignOptions } from "jsonwebtoken";
+import config from "../../config";
 
 const userSignUpIntoDB = async (payload: any) => {
   const { name, email, password, role } = payload;
@@ -31,4 +33,44 @@ const userSignUpIntoDB = async (payload: any) => {
   return result;
 };
 
-export const authService = { userSignUpIntoDB };
+const userLoginToDB = async (payload: { email: string; password: string }) => {
+  const { email, password } = payload;
+  const user = await pool.query(
+    `
+    SELECT * FROM users WHERE email=$1
+    `,
+    [email],
+  );
+
+  if (user.rowCount === 0) {
+    throw new AppError("Invalid email or password", 401);
+  }
+
+  const matchPassword = await bcrypt.compare(password, user.rows[0].password);
+
+  if (!matchPassword) {
+    throw new AppError("Invalid email or password", 401);
+  }
+
+  const jwtPayload: JwtPayload = {
+    id: user.rows[0].id,
+    role: user.rows[0].role,
+  };
+
+  const expiresIn = config.jwt_expires_in;
+
+  if (!expiresIn) {
+    throw new AppError("Expiration is missing from config", 401);
+  }
+
+  const token = jwt.sign(jwtPayload, config.jwt_secret, {
+    expiresIn: expiresIn,
+  });
+
+  delete user.rows[0].password;
+  delete user.rows[0].created_at;
+  delete user.rows[0].updated_at;
+  return { token, user: user.rows[0] };
+};
+
+export const authService = { userSignUpIntoDB, userLoginToDB };
