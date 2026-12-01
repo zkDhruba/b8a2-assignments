@@ -13,7 +13,7 @@ const userSignUpIntoDB = async (payload: any) => {
   );
 
   if (user.rowCount !== 0) {
-    throw new AppError("A user with same email exist!", 409);
+    throw new AppError("email already registered", 409);
   }
 
   const hashPass = await bcrypt.hash(password, 10);

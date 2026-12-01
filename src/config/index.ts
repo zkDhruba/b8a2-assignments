@@ -7,7 +7,7 @@ dotenv.config({
 
 const config = {
   port: process.env.PORT,
-  db_url: process.env.NEON_DB as string,
+  db_url: process.env.DATABASE_URL as string,
 };
 
 export default config;
