@@ -2,7 +2,7 @@ import dotenv from "dotenv";
 import path from "node:path";
 
 dotenv.config({
-  path: path.join(process.cwd(), "./src/config/.env"),
+  path: path.join(process.cwd(), "/.env"),
 });
 
 const config = {

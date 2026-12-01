@@ -1,5 +1,6 @@
 import { pool } from "../../config/db";
 import bcrypt from "bcryptjs";
+import AppError from "../../utils/appError";
 
 const userSignUpIntoDB = async (payload: any) => {
   const { name, email, password, role } = payload;
@@ -12,7 +13,7 @@ const userSignUpIntoDB = async (payload: any) => {
   );
 
   if (user.rowCount !== 0) {
-    throw new Error("A user with same email exist!");
+    throw new AppError("A user with same email exist!", 409);
   }
 
   const hashPass = await bcrypt.hash(password, 10);
