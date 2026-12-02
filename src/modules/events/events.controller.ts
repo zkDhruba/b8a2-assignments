@@ -51,6 +51,8 @@ const getSingleEventById = async (
       data: result.rows[0],
     });
   } catch (error) {
+    console.log(error);
+
     next();
   }
 };
