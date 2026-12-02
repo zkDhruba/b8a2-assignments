@@ -67,8 +67,14 @@ const getSingleEventFromDB = async (id: string) => {
   return result;
 };
 
+const updateUserOnDB = async (payload: any, user: any) => {
+  const data = payload;
+  console.log(payload, user);
+  return data;
+};
 export const eventsService = {
   createEventsIntoDB,
   getAllEventsFromDB,
   getSingleEventFromDB,
+  updateUserOnDB,
 };
