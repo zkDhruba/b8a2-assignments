@@ -1,4 +1,5 @@
 import { pool } from "../../config/db";
+import AppError from "../../utils/appError";
 
 const createEventsIntoDB = async (payload: any) => {
   const { title, description, category, date, location, total_seats, price } =
@@ -58,6 +59,10 @@ const getSingleEventFromDB = async (id: string) => {
     `,
     [id],
   );
+
+  if (result.rowCount === 0) {
+    throw new AppError("Event not found", 404);
+  }
 
   return result;
 };

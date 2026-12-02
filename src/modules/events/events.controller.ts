@@ -43,7 +43,12 @@ const getSingleEventById = async (
 ) => {
   try {
     const { id } = req.params;
-    const result = await eventsService.getSingleEventFromDB(id as string);
+    console.log(typeof id);
+
+    const reid = Number(id);
+    console.log(typeof reid);
+
+    const result = await eventsService.getSingleEventFromDB(reid);
     sendResponse(res, {
       statusCode: 200,
       success: true,
@@ -53,7 +58,7 @@ const getSingleEventById = async (
   } catch (error) {
     console.log(error);
 
-    next();
+    next(error);
   }
 };
 
