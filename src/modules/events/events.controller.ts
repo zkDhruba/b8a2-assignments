@@ -4,7 +4,7 @@ import sendResponse from "../../utils/sendResponse";
 
 const createEvent = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const result = await eventsService.createEventsIntoDB(req.body);
+    const result = await eventsService.createEventsIntoDB(req);
     sendResponse(res, {
       statusCode: 201,
       success: true,
@@ -12,15 +12,7 @@ const createEvent = async (req: Request, res: Response, next: NextFunction) => {
       data: result,
     });
   } catch (error) {
-    console.log(error);
-    sendResponse(res, {
-      statusCode: 404,
-      success: false,
-      message: "some error",
-      errors: error,
-    });
-
-    // next(error);
+    next(error);
   }
 };
 

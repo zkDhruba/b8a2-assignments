@@ -1,8 +1,10 @@
 import { Router } from "express";
 import { eventsController } from "./events.controller";
+import auth from "../../middleware/auth";
+import { USER_ROLE } from "../../types";
 
 const router = Router();
 
-router.post("/", eventsController.createEvent);
+router.post("/", auth(USER_ROLE.organizer), eventsController.createEvent);
 
 export const eventsRoute = router;
