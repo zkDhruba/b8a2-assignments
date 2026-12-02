@@ -4,7 +4,6 @@ const createEventsIntoDB = async (payload: any) => {
   const { title, description, category, date, location, total_seats, price } =
     payload.body;
   const organizer_id = payload.user.id;
-  console.log(payload, payload.body, payload.user, organizer_id);
 
   const event = await pool.query(
     `
