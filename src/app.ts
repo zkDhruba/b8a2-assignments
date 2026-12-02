@@ -2,6 +2,7 @@ import express, { type Application } from "express";
 import { authRoute } from "./modules/auth/auth.route";
 import globalErrorHandler from "./middleware/error.middleware";
 import { eventsRoute } from "./modules/events/events.route";
+import { bookingRoute } from "./modules/bookings/bookings.route";
 
 const app: Application = express();
 
@@ -15,6 +16,7 @@ app.get("/", (req, res) => {
 
 app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/events", eventsRoute);
+app.use("/api/v1/bookings", bookingRoute);
 
 app.use(globalErrorHandler);
 
