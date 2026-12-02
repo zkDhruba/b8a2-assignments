@@ -1,5 +1,6 @@
 import { pool } from "../../config/db";
 import AppError from "../../utils/appError";
+import type { IEvent } from "./events.interface";
 
 const createEventsIntoDB = async (payload: any) => {
   const { title, description, category, date, location, total_seats, price } =
@@ -67,14 +68,64 @@ const getSingleEventFromDB = async (id: string) => {
   return result;
 };
 
-const updateUserOnDB = async (payload: any, user: any) => {
-  const data = payload;
-  console.log(payload, user);
-  return data;
+const updateEventOnDB = async (
+  payload: Partial<IEvent>,
+  user: any,
+  id: string,
+) => {
+  const { title, description, category, date, location, total_seats, price } =
+    payload;
+
+  const orgID = user.id;
+  const event = await pool.query(
+    `
+    SELECT * FROM events WHERE id=$1
+    `,
+    [id],
+  );
+
+  console.log(event.rows[0], "payload:", payload);
+
+  if (event.rowCount === 0) {
+    throw new AppError("Event not found", 404);
+  }
+
+  if (event.rows[0].organizer_id != orgID) {
+    throw new AppError("Not the owner", 403);
+  }
+
+  const result = await pool.query(
+    `
+    UPDATE events
+    SET
+    title = COALESCE($1, title),
+    description = COALESCE($2, description),
+    category = COALESCE($3, category),
+    date = COALESCE($4, date),
+    location = COALESCE($5, location),
+    total_seats = COALESCE($6, total_seats),
+    price = COALESCE($7, price),
+
+    updated_at = NOW()
+    WHERE id = $8 AND organizer_id=$9 RETURNING *
+    `,
+    [
+      title ?? null,
+      description ?? null,
+      category ?? null,
+      date ?? null,
+      location ?? null,
+      total_seats ?? null,
+      price ?? null,
+      id,
+      orgID,
+    ],
+  );
+  return result;
 };
 export const eventsService = {
   createEventsIntoDB,
   getAllEventsFromDB,
   getSingleEventFromDB,
-  updateUserOnDB,
+  updateEventOnDB,
 };
