@@ -73,6 +73,15 @@ const userSignUpIntoDB = async (payload: any) => {
 
 const userLoginToDB = async (payload: { email: string; password: string }) => {
   const { email, password } = payload;
+
+  if (!email) {
+    throw new AppError("invalid email or password", 401);
+  }
+
+  if (!password) {
+    throw new AppError("invalid email or password", 401);
+  }
+
   const user = await pool.query(
     `
     SELECT * FROM users WHERE email=$1
