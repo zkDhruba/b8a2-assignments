@@ -8,7 +8,11 @@ import type { Role } from "../types";
 const auth = (...roles: Role[]) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const token = await req.headers.authorization;
+      const authHeader = req.headers.authorization;
+
+      const token = authHeader?.startsWith("Bearer ")
+        ? authHeader.split(" ")[1]
+        : authHeader;
 
       if (!token) {
         sendResponse(res, {

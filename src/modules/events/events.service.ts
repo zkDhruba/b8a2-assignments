@@ -28,10 +28,20 @@ const createEventsIntoDB = async (payload: any) => {
   return event.rows[0];
 };
 
-const getAllEventsFromDB = async () => {
-  const events = await pool.query(`
-    SELECT * FROM events
-    `);
+const getAllEventsFromDB = async (search?: string) => {
+  const events = await pool.query(
+    `
+    SELECT *
+    FROM events
+    WHERE
+      ($1::TEXT IS NULL
+        OR title ILIKE $1
+        OR description ILIKE $1)
+    ORDER BY created_at DESC
+    `,
+    [search ? `%${search}%` : null],
+  );
+
   return events;
 };
 
