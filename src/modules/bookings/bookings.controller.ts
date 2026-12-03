@@ -54,7 +54,22 @@ const getAllBookings = async (
   }
 };
 
+const cancelBooking = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const result = await bookingsService.makeStatusCancelOnDB(
+      req.user as IRequestedUser,
+    );
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const bookingsController = {
   createBooking,
   getAllBookings,
+  cancelBooking,
 };

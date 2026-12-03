@@ -110,7 +110,10 @@ const getAllBookingsFromDB = async (userInfo: IRequestedUser) => {
   return result;
 };
 
+const makeStatusCancelOnDB = async (userInfo: IRequestedUser) => {};
+
 export const bookingsService = {
   insertBookingIntoDB,
   getAllBookingsFromDB,
+  makeStatusCancelOnDB,
 };
