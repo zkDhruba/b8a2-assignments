@@ -2,8 +2,9 @@ import type { JwtPayload } from "jsonwebtoken";
 import { pool } from "../../config/db";
 import type { IRequestedUser } from "../../interfaces";
 import AppError from "../../utils/appError";
+import { userInfo } from "node:os";
 
-const insertBookingIntoDB = async (payload: any, userInfo: any) => {
+const insertBookingIntoDB = async (payload: any, userInfo: IRequestedUser) => {
   const { event_id, tickets_booked } = payload;
 
   const errors = [];
@@ -84,6 +85,32 @@ const insertBookingIntoDB = async (payload: any, userInfo: any) => {
   return result;
 };
 
+const getAllBookingsFromDB = async (userInfo: IRequestedUser) => {
+  const result = await pool.query(
+    `
+    SELECT
+      b.id,
+      json_build_object(
+       'id', e.id,
+        'title', e.title,
+        'date', e.date,
+        'location', e.location
+      ) AS event,
+       b.tickets_booked,
+       b.total_price,
+       b.status,
+       b.created_at
+     FROM bookings b
+     LEFT JOIN events e ON b.event_id = e.id
+     WHERE attendee_id=$1
+    `,
+    [userInfo.id],
+  );
+
+  return result;
+};
+
 export const bookingsService = {
   insertBookingIntoDB,
+  getAllBookingsFromDB,
 };

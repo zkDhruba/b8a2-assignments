@@ -11,4 +11,10 @@ router.post(
   bookingsController.createBooking,
 );
 
+router.get(
+  "/",
+  auth(USER_ROLE.attendee, USER_ROLE.organizer),
+  bookingsController.getAllBookings,
+);
+
 export const bookingRoute = router;
