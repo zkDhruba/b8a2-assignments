@@ -4,8 +4,46 @@ import AppError from "../../utils/appError";
 import jwt, { type JwtPayload, type SignOptions } from "jsonwebtoken";
 import config from "../../config";
 
+type Role = "attendee" | "organizer";
+
 const userSignUpIntoDB = async (payload: any) => {
   const { name, email, password, role } = payload;
+
+  const errors = [];
+
+  if (!name) {
+    errors.push({
+      field: "name",
+      message: "Name is required",
+    });
+  }
+
+  if (!email) {
+    errors.push({
+      field: "email",
+      message: "Email is required",
+    });
+  }
+
+  if (!password) {
+    errors.push({
+      field: "password",
+      message: "Password is required",
+    });
+  }
+
+  const allowedRoles = ["attendee", "organizer"];
+
+  if (role && !allowedRoles.includes(role)) {
+    errors.push({
+      field: "role",
+      message: "Role must be either attendee or organizer",
+    });
+  }
+
+  if (errors.length > 0) {
+    throw new AppError("Validation failure", 400, errors);
+  }
 
   const user = await pool.query(
     `
