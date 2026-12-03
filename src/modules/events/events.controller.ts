@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { eventsService } from "./events.service";
 import sendResponse from "../../utils/sendResponse";
+import type { IRequestedUser } from "../../interfaces";
 
 const createEvent = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -78,9 +79,28 @@ const updateEvent = async (req: Request, res: Response, next: NextFunction) => {
   }
 };
 
+const deleteEvent = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { id } = req.params;
+    const result = await eventsService.deleteEventFromDB(
+      id as string,
+      req.user as IRequestedUser,
+    );
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Event deleted successfully",
+      data: null,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const eventsController = {
   createEvent,
   getAllEvents,
   getSingleEventById,
   updateEvent,
+  deleteEvent,
 };

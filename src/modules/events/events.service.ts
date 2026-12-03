@@ -1,5 +1,7 @@
 import { pool } from "../../config/db";
+import type { IRequestedUser } from "../../interfaces";
 import AppError from "../../utils/appError";
+import type { IBookings } from "../bookings/bookings.interface";
 import type { IEvent } from "./events.interface";
 
 const createEventsIntoDB = async (payload: any) => {
@@ -123,9 +125,56 @@ const updateEventOnDB = async (
   );
   return result;
 };
+
+const deleteEventFromDB = async (id: string, userInfo: IRequestedUser) => {
+  const event = await pool.query(
+    `
+    SELECT * FROM events
+    WHERE id=$1
+    `,
+    [id],
+  );
+
+  // If event does not exists
+  if (event.rowCount === 0) {
+    throw new AppError("Event not found", 404);
+  }
+
+  // If the event has any confirmed booking
+  const bookings = await pool.query(
+    `
+    SELECT * FROM bookings
+    WHERE event_id=$1
+    `,
+    [id],
+  );
+
+  const isDeletable = bookings.rows.every(
+    (booking: IBookings) => booking.status === "cancelled",
+  );
+  if (!isDeletable) {
+    throw new AppError("Event has confirmed bookings", 400);
+  }
+
+  // If it's not the creator of the event
+  if (userInfo.id != event.rows[0].organizer_id) {
+    throw new AppError("Not the owner", 403);
+  }
+
+  const result = await pool.query(
+    `
+    DELETE FROM events
+    WHERE id=$1
+    `,
+    [id],
+  );
+  return result;
+};
+
 export const eventsService = {
   createEventsIntoDB,
   getAllEventsFromDB,
   getSingleEventFromDB,
   updateEventOnDB,
+  deleteEventFromDB,
 };

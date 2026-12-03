@@ -14,7 +14,7 @@ const createBooking = async (
     );
     sendResponse(res, {
       statusCode: 201,
-      success: false,
+      success: true,
       message: "Tickets booked successfully",
       data: result.rows[0],
     });
