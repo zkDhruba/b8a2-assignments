@@ -141,7 +141,6 @@ The API provides consistent error responses with appropriate HTTP status codes.
 
 ## Author
 
-- **Name:**
-- **GitHub:**
-- **Email:**
-- **LinkedIn:**
+- **Name:** Reza MD Zakiul Karim Dhruba
+- **Email:** zkdhruba@gmail.com
+- **Phone:** 01770453756
