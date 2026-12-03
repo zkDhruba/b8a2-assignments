@@ -9,6 +9,61 @@ const createEventsIntoDB = async (payload: any) => {
     payload.body;
   const organizer_id = payload.user.id;
 
+  const errors = [];
+
+  if (!title) {
+    errors.push({
+      field: "title",
+      message: "Title is required",
+    });
+  }
+
+  if (!description) {
+    errors.push({
+      field: "description",
+      message: "Description is required",
+    });
+  }
+
+  if (!category) {
+    errors.push({
+      field: "category",
+      message: "Category is required",
+    });
+  }
+
+  if (!date) {
+    errors.push({
+      field: "date",
+      message: "Date is required",
+    });
+  }
+
+  if (!location) {
+    errors.push({
+      field: "location",
+      message: "Location is required",
+    });
+  }
+
+  if (!total_seats) {
+    errors.push({
+      field: "total_seats",
+      message: "Total seats is required",
+    });
+  }
+
+  if (!price) {
+    errors.push({
+      field: "price",
+      message: "Price is required",
+    });
+  }
+
+  if (errors.length > 0) {
+    throw new AppError("Validation failure", 400, errors);
+  }
+
   const event = await pool.query(
     `
         INSERT INTO events (title, description, category, date, location, total_seats, available_seats, price, organizer_id) VALUES ($1, $2, $3, $4, $5, $6, $6, $7, $8) RETURNING *
