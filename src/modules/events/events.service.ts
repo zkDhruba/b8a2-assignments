@@ -129,7 +129,7 @@ const getSingleEventFromDB = async (id: string) => {
   );
 
   if (result.rowCount === 0) {
-    throw new AppError("Event not found", 404);
+    throw new AppError("event not found", 404);
   }
 
   return result;
@@ -140,6 +140,10 @@ const updateEventOnDB = async (
   user: any,
   id: string,
 ) => {
+  if (!payload || Object.keys(payload).length === 0) {
+    throw new AppError("empty body", 400);
+  }
+
   const { title, description, category, date, location, total_seats, price } =
     payload;
 
@@ -151,14 +155,29 @@ const updateEventOnDB = async (
     [id],
   );
 
-  console.log(event.rows[0], "payload:", payload);
-
   if (event.rowCount === 0) {
-    throw new AppError("Event not found", 404);
+    throw new AppError("event not found", 404);
   }
 
   if (event.rows[0].organizer_id != orgID) {
-    throw new AppError("Not the owner", 403);
+    throw new AppError("not the owner", 403);
+  }
+
+  const bookingTickets = await pool.query(
+    `
+    SELECT * FROM bookings
+    WHERE event_id=$1 AND status=$2
+    `,
+    [id, "confirmed"],
+  );
+
+  const soldTickets: number = bookingTickets.rows.reduce(
+    (sum, booking) => sum + Number(booking.tickets_booked),
+    0,
+  );
+
+  if (total_seats && total_seats - soldTickets < 0) {
+    throw new AppError("total_seats below tickets sold", 400);
   }
 
   const result = await pool.query(
@@ -202,7 +221,7 @@ const deleteEventFromDB = async (id: string, userInfo: IRequestedUser) => {
 
   // If event does not exists
   if (event.rowCount === 0) {
-    throw new AppError("Event not found", 404);
+    throw new AppError("event not found", 404);
   }
 
   // If the event has any confirmed booking
@@ -218,12 +237,12 @@ const deleteEventFromDB = async (id: string, userInfo: IRequestedUser) => {
     (booking: IBookings) => booking.status === "cancelled",
   );
   if (!isDeletable) {
-    throw new AppError("Event has confirmed bookings", 400);
+    throw new AppError("event has confirmed bookings", 400);
   }
 
   // If it's not the creator of the event
   if (userInfo.id != event.rows[0].organizer_id) {
-    throw new AppError("Not the owner", 403);
+    throw new AppError("not the owner", 403);
   }
 
   const result = await pool.query(
