@@ -60,10 +60,21 @@ const cancelBooking = async (
   next: NextFunction,
 ) => {
   try {
+    const { id } = req.params;
+
     const result = await bookingsService.makeStatusCancelOnDB(
+      id as string,
       req.user as IRequestedUser,
     );
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Booking cancelled successfully",
+      data: result.rows[0],
+    });
   } catch (error) {
+    console.log(error);
+
     next(error);
   }
 };

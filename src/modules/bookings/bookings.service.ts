@@ -110,7 +110,55 @@ const getAllBookingsFromDB = async (userInfo: IRequestedUser) => {
   return result;
 };
 
-const makeStatusCancelOnDB = async (userInfo: IRequestedUser) => {};
+const makeStatusCancelOnDB = async (id: string, userInfo: IRequestedUser) => {
+  const booking = await pool.query(
+    `
+    SELECT * FROM bookings
+    WHERE id=$1
+    `,
+    [id],
+  );
+
+  if (booking.rowCount === 0) {
+    throw new AppError("Booking not found", 404);
+  }
+
+  if (booking.rows[0].attendee_id != userInfo.id) {
+    throw new AppError("Booking belongs to another user", 403);
+  }
+
+  if (booking.rows[0].status === "cancelled") {
+    throw new AppError("Already cancelled", 409);
+  }
+
+  // If event date already passed
+  const event = await pool.query(
+    `
+    SELECT * FROM events
+    WHERE id=$1
+    `,
+    [booking.rows[0].event_id],
+  );
+
+  const eventDate = new Date(event.rows[0].date);
+  if (new Date() > eventDate) {
+    throw new AppError("Invalid id / event already passed", 400);
+  }
+
+  const cancelBooking = await pool.query(
+    `
+    UPDATE bookings
+    SET status = $1
+    WHERE id = $2
+      AND attendee_id = $3
+      AND status = 'confirmed'
+    RETURNING *
+  `,
+    ["cancelled", id, userInfo.id],
+  );
+
+  return cancelBooking;
+};
 
 export const bookingsService = {
   insertBookingIntoDB,
